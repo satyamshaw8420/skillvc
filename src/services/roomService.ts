@@ -108,13 +108,40 @@ const TOKEN_URL: string =
  */
 export async function getToken(room: string, name: string): Promise<RoomCredentials> {
   const params = new URLSearchParams({ room, name });
-  const res = await fetch(`${TOKEN_URL}/token?${params.toString()}`);
+  let res: Response;
+  try {
+    res = await fetch(`${TOKEN_URL}/token?${params.toString()}`);
+  } catch {
+    throw new Error(
+      `Token server (${TOKEN_URL}) reachable nahi hai. Terminal mein "node token-server.mjs" chalao. ` +
+        `Agar app HTTPS preview pe khuli hai to http://localhost:3000 pe kholo (mixed-content block).`,
+    );
+  }
   if (!res.ok) {
-    throw new Error(`Token endpoint ne ${res.status} diya — server chal raha hai? (uvicorn token_server:app --port 8002)`);
+    throw new Error(
+      `Token endpoint ne ${res.status} diya — "curl ${TOKEN_URL}/health" check karo, .env.server mein secrets hain?`,
+    );
   }
   const data = (await res.json()) as RoomCredentials;
   if (!data.token || !data.url) {
     throw new Error("Token response incomplete — {token, url} expected.");
   }
   return data;
+}
+
+/** Lobby "system status" strip ke liye live health ping. */
+export function getTokenEndpointUrl(): string {
+  return TOKEN_URL;
+}
+
+export async function pingTokenServer(timeoutMs = 4000): Promise<boolean> {
+  try {
+    const ctrl = new AbortController();
+    const t = window.setTimeout(() => ctrl.abort(), timeoutMs);
+    const res = await fetch(`${TOKEN_URL}/health`, { signal: ctrl.signal });
+    window.clearTimeout(t);
+    return res.ok;
+  } catch {
+    return false;
+  }
 }

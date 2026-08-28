@@ -4,7 +4,9 @@ import {
   AlertTriangle,
   Camera,
   CameraOff,
+  Check,
   CheckCircle2,
+  Copy,
   Loader2,
   LogIn,
   Mic,
@@ -13,6 +15,29 @@ import {
   XCircle,
 } from "lucide-react";
 import { Avatar, Badge, Button, StatusDot, cx } from "./ui";
+import { useClipboard } from "../hooks/useClipboard";
+
+function CmdLine({ label, cmd }: { label: string; cmd: string }) {
+  const { copied, copy } = useClipboard();
+  return (
+    <div>
+      <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-faint">{label}</p>
+      <div className="mt-1 flex items-center gap-1.5 rounded-ctl border border-linesoft bg-bg/60 pl-2.5 pr-1 py-1">
+        <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-accent">{cmd}</code>
+        <button
+          onClick={() => void copy(cmd)}
+          aria-label={`${label} command copy karo`}
+          className={cx(
+            "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-all active:scale-90",
+            copied ? "text-lime" : "text-dim hover:bg-surface3 hover:text-ink",
+          )}
+        >
+          {copied ? <Check size={12} /> : <Copy size={12} />}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 type DeviceStatus = "idle" | "checking" | "granted" | "denied" | "unavailable";
 
@@ -247,7 +272,22 @@ export function DevicePreview({
               <XCircle size={15} /> Token endpoint down hai
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-dim">{tokenError}</p>
-            <Button variant="dangerSoft" size="sm" className="mt-2.5" onClick={onRetryToken}>
+
+            <div className="mt-3 flex flex-col gap-3 rounded-ctl border border-linesoft bg-surface/70 p-3">
+              <p className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-dim">
+                Fix — naya terminal kholo:
+              </p>
+              <CmdLine label="1 · Server start (Node, zero deps)" cmd="node token-server.mjs" />
+              <CmdLine label="2 · Verify (naya tab mein)" cmd="curl http://localhost:8002/health" />
+              <p className="text-[11px] leading-relaxed text-faint">
+                Python prefer karo? <code className="font-mono text-accent">uvicorn token_server:app --port 8002</code>{" "}
+                bhi same port pe chalega. <span className="text-warn">Important:</span> agar yeh app HTTPS preview URL pe
+                khuli hai to browser <code className="font-mono">localhost:8002</code> block kar dega — app ko{" "}
+                <code className="font-mono text-accent">http://localhost:3000</code> (npm run dev) pe kholo.
+              </p>
+            </div>
+
+            <Button variant="dangerSoft" size="sm" className="mt-3" onClick={onRetryToken}>
               <RefreshCw size={13} /> Retry token
             </Button>
           </div>

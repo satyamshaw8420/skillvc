@@ -22,6 +22,7 @@ import {
   generateRoomCode,
   getRecentRooms,
   normalizeRoomCode,
+  pingTokenServer,
   removeRecentRoom,
   type RecentRoom,
   type Role,
@@ -174,6 +175,21 @@ export default function Lobby() {
   const [shaking, setShaking] = useState(false);
   const [recents, setRecents] = useState<RecentRoom[]>(() => getRecentRooms());
   const [confirmClear, setConfirmClear] = useState(false);
+  const [tokenPing, setTokenPing] = useState<"checking" | "up" | "down">("checking");
+
+  useEffect(() => {
+    let live = true;
+    const ping = async () => {
+      const ok = await pingTokenServer();
+      if (live) setTokenPing(ok ? "up" : "down");
+    };
+    void ping();
+    const id = window.setInterval(ping, 8000);
+    return () => {
+      live = false;
+      window.clearInterval(id);
+    };
+  }, []);
 
   const displayName = name.trim() || "Guest";
 
@@ -481,12 +497,27 @@ export default function Lobby() {
               <div className="flex items-center justify-between py-2.5">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-dim">LiveKit Cloud</dt>
                 <dd className="flex items-center gap-2">
-                  <Badge tone="warn">Standby</Badge>
+                  <Badge tone={tokenPing === "up" ? "lime" : "warn"}>
+                    {tokenPing === "up" ? "Configured" : "Standby"}
+                  </Badge>
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2.5">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-dim">Token endpoint</dt>
-                <dd className="font-mono text-[11px] text-warn">Step 3 pending</dd>
+                <dd className="flex items-center gap-2">
+                  <StatusDot
+                    tone={tokenPing === "up" ? "lime" : tokenPing === "down" ? "danger" : "dim"}
+                    blink={tokenPing === "checking"}
+                  />
+                  <span
+                    className={cx(
+                      "font-mono text-[11px]",
+                      tokenPing === "up" ? "text-lime" : tokenPing === "down" ? "text-danger" : "text-faint",
+                    )}
+                  >
+                    {tokenPing === "up" ? "Operational" : tokenPing === "down" ? "Down — server start karo" : "Pinging…"}
+                  </span>
+                </dd>
               </div>
               <div className="flex items-center justify-between py-2.5">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-dim">Signal</dt>
