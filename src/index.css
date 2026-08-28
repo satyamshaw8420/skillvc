@@ -1,1 +1,261 @@
 @import "tailwindcss";
+
+/* ============================================================
+   SkillSignal Sessions — design tokens (Step 2)
+   Deep-ink "broadcast control room" theme.
+   Display: Space Grotesk · Body: Manrope · Metadata: JetBrains Mono
+   ============================================================ */
+
+:root {
+  --ss-bg: #070b14;
+  --ss-surface: #0c1322;
+  --ss-surface-2: #111a2e;
+  --ss-surface-3: #17223c;
+  --ss-line: #223052;
+  --ss-line-soft: #1a2540;
+  --ss-ink: #e9eff9;
+  --ss-ink-dim: #94a4bd;
+  --ss-ink-faint: #5f6f8c;
+  --ss-accent: #35e0e6;
+  --ss-accent-ink: #052a2e;
+  --ss-accent-soft: rgba(53, 224, 230, 0.12);
+  --ss-lime: #b8f04f;
+  --ss-lime-ink: #1c2a06;
+  --ss-lime-soft: rgba(184, 240, 79, 0.12);
+  --ss-danger: #ff6262;
+  --ss-warn: #ffbf47;
+}
+
+[data-theme="light"] {
+  --ss-bg: #edf1f8;
+  --ss-surface: #ffffff;
+  --ss-surface-2: #e7edf7;
+  --ss-surface-3: #dbe4f2;
+  --ss-line: #c4d0e4;
+  --ss-line-soft: #d5deee;
+  --ss-ink: #101a2c;
+  --ss-ink-dim: #4d5d78;
+  --ss-ink-faint: #7f8fa9;
+  --ss-accent: #0d949c;
+  --ss-accent-ink: #eefcfd;
+  --ss-accent-soft: rgba(13, 148, 156, 0.12);
+  --ss-lime: #557f0e;
+  --ss-lime-ink: #f4fcea;
+  --ss-lime-soft: rgba(85, 127, 14, 0.14);
+  --ss-danger: #d84343;
+  --ss-warn: #a5750d;
+}
+
+@theme inline {
+  --color-bg: var(--ss-bg);
+  --color-surface: var(--ss-surface);
+  --color-surface2: var(--ss-surface-2);
+  --color-surface3: var(--ss-surface-3);
+  --color-line: var(--ss-line);
+  --color-linesoft: var(--ss-line-soft);
+  --color-ink: var(--ss-ink);
+  --color-dim: var(--ss-ink-dim);
+  --color-faint: var(--ss-ink-faint);
+  --color-accent: var(--ss-accent);
+  --color-accentink: var(--ss-accent-ink);
+  --color-lime: var(--ss-lime);
+  --color-limeink: var(--ss-lime-ink);
+  --color-danger: var(--ss-danger);
+  --color-warn: var(--ss-warn);
+
+  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-card: 14px;
+  --radius-panel: 12px;
+  --radius-ctl: 8px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--ss-bg);
+  color: var(--ss-ink);
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+  background: var(--ss-accent);
+  color: var(--ss-accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ss-accent);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ss-line) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ss-line);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- ambient background layers ---------- */
+
+.fx-grid {
+  background-image:
+    linear-gradient(var(--ss-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ss-line-soft) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.fx-grid-mask {
+  mask-image: radial-gradient(130% 95% at 28% 6%, black 22%, transparent 76%);
+  -webkit-mask-image: radial-gradient(130% 95% at 28% 6%, black 22%, transparent 76%);
+}
+
+.fx-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.045;
+}
+
+/* ---------- keyframes / living elements ---------- */
+
+@keyframes fx-eq {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: fx-eq 1.05s ease-in-out infinite;
+}
+
+@keyframes fx-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+.fx-shake {
+  animation: fx-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes fx-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+.fx-blink {
+  animation: fx-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes fx-ring {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.fx-ring {
+  animation: fx-ring 1.6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+@keyframes fx-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2.5%, 3.5%, 0);
+  }
+}
+.fx-drift {
+  animation: fx-drift 24s ease-in-out infinite;
+}
+
+/* ---------- tooltip (CSS-only, hover + focus) ---------- */
+
+.tip {
+  position: relative;
+}
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+  background: var(--ss-surface-3);
+  color: var(--ss-ink);
+  border: 1px solid var(--ss-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 40;
+}
+.tip:hover::after,
+.tip:focus-within::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- reduced motion: states intact, animation off ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
