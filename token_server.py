@@ -7,6 +7,8 @@ Secrets SIRF server-side env mein rakho:
 Run:
     pip install -r requirements.txt
     uvicorn token_server:app --port 8002
+    # secrets .env.server se auto-load hote hain (local dev),
+    # ya export LIVEKIT_URL=... LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=...
 
 Test:
     curl "http://localhost:8002/token?room=SS-TEST-ROOM&name=Dr.+Kavita+Nair"
@@ -17,6 +19,15 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from livekit.api import AccessToken, VideoGrants
+
+# Local dev: .env.server se secrets load karo (agar python-dotenv installed hai).
+# Deploy (Render/Railway) pe plain env vars use hote hain — dotenv optional hai.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(".env.server")
+except ImportError:
+    pass
 
 app = FastAPI(title="SkillSignal Sessions — token server")
 

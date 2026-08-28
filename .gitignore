@@ -3,3 +3,8 @@ node_modules/
 dist/
 build/
 *.log
+
+# Secrets — kabhi commit mat karo
+.env
+.env.server
+.env.local
