@@ -11,9 +11,12 @@ export function formatDuration(ms: number): string {
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-/** Live elapsed timer — LIVE badge / session duration ke liye. */
-export function useTimer(autoStart = true) {
-  const [startedAt, setStartedAt] = useState<number | null>(autoStart ? Date.now() : null);
+/** Live elapsed timer — LIVE badge / session duration ke liye.
+ *  `autoStart` boolean ho toh abhi se, number ho toh us timestamp se start. */
+export function useTimer(autoStart: boolean | number = true) {
+  const [startedAt, setStartedAt] = useState<number | null>(
+    typeof autoStart === "number" ? autoStart : autoStart ? Date.now() : null,
+  );
   const [now, setNow] = useState<number>(Date.now());
 
   useEffect(() => {

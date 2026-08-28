@@ -1,29 +1,46 @@
+import { useCallback, useEffect, useState } from "react";
+import { getToken, type RoomCredentials } from "../services/roomService";
+
 /**
- * useRoomConfig — STEP 4 mein implement hoga.
- * getToken(room, name) fetch karega, LiveKit room connect options
- * banayega, aur participant/token events expose karega.
- * Signature abhi se locked hai taaki Room page seedha plug ho.
+ * useRoomConfig — FastAPI token endpoint se JWT + LiveKit URL fetch karta hai.
+ * Error/retry states expose karta hai (Step 14 error card ke liye).
  */
-
-export interface RoomConfig {
-  token: string;
-  url: string;
-  room: string;
-  name: string;
-}
-
 export interface RoomConfigState {
-  config: RoomConfig | null;
+  config: RoomCredentials | null;
   loading: boolean;
   error: string | null;
   retry: () => void;
 }
 
-export function useRoomConfig(_room: string, _name: string): RoomConfigState {
-  return {
-    config: null,
-    loading: false,
-    error: "Token endpoint Step 4 mein wire hoga (roomService.getToken ready hai).",
-    retry: () => undefined,
-  };
+export function useRoomConfig(room: string, name: string): RoomConfigState {
+  const [config, setConfig] = useState<RoomCredentials | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+
+  const retry = useCallback(() => {
+    setConfig(null);
+    setTick((t) => t + 1);
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    setError(null);
+    getToken(room, name)
+      .then((c) => {
+        if (live) setConfig(c);
+      })
+      .catch((e: unknown) => {
+        if (live) setError(e instanceof Error ? e.message : "Token fetch fail ho gaya.");
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [room, name, tick]);
+
+  return { config, loading, error, retry };
 }
